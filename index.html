@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Reading Room — Team Papers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2430;
+    --ink-soft:#3A4454;
+    --paper:#F7F4EC;
+    --paper-dim:#EFEAE0;
+    --card:#FFFFFF;
+    --gold:#B08D3F;
+    --gold-soft:#E4D5AE;
+    --line:#DCD5C4;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    display:flex;
+    height:100vh;
+    overflow:hidden;
+  }
+  /* Sidebar */
+  #sidebar{
+    width:320px;
+    min-width:320px;
+    background:var(--paper-dim);
+    border-right:1px solid var(--line);
+    display:flex;
+    flex-direction:column;
+    height:100%;
+  }
+  #brand{
+    padding:28px 24px 18px;
+    border-bottom:1px solid var(--line);
+  }
+  #brand .eyebrow{
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--gold);
+    font-weight:600;
+    margin-bottom:6px;
+  }
+  #brand h1{
+    font-family:'Source Serif 4',serif;
+    font-size:26px;
+    font-weight:700;
+    margin:0;
+    line-height:1.15;
+    color:var(--ink);
+  }
+  #brand p{
+    margin:8px 0 0;
+    font-size:13px;
+    color:var(--ink-soft);
+    line-height:1.5;
+  }
+  #search-wrap{
+    padding:16px 24px;
+    border-bottom:1px solid var(--line);
+  }
+  #search{
+    width:100%;
+    padding:9px 12px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:var(--card);
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    color:var(--ink);
+    outline:none;
+  }
+  #search:focus{
+    border-color:var(--gold);
+  }
+  #paper-list{
+    flex:1;
+    overflow-y:auto;
+    padding:8px 0;
+  }
+  .entry{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    padding:12px 24px;
+    cursor:pointer;
+    border-left:3px solid transparent;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .entry:hover{
+    background:rgba(176,141,63,0.08);
+  }
+  .entry.active{
+    background:var(--card);
+    border-left-color:var(--gold);
+  }
+  .entry .num{
+    font-family:'Source Serif 4',serif;
+    font-size:15px;
+    font-weight:600;
+    color:var(--gold);
+    min-width:28px;
+  }
+  .entry .name{
+    font-size:13.5px;
+    color:var(--ink);
+    font-weight:500;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  #footer-note{
+    padding:14px 24px;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    border-top:1px solid var(--line);
+  }
+  /* Main viewer */
+  #main{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    height:100%;
+  }
+  #viewer-header{
+    padding:20px 32px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    background:var(--paper);
+  }
+  #viewer-title{
+    font-family:'Source Serif 4',serif;
+    font-size:21px;
+    font-weight:600;
+    color:var(--ink);
+  }
+  #viewer-title .tag{
+    display:inline-block;
+    margin-left:10px;
+    font-family:'Inter',sans-serif;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--gold);
+    border:1px solid var(--gold-soft);
+    background:var(--gold-soft);
+    padding:3px 8px;
+    border-radius:20px;
+    vertical-align:middle;
+  }
+  #download-link{
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink);
+    text-decoration:none;
+    padding:8px 16px;
+    border:1px solid var(--ink);
+    border-radius:6px;
+    transition:background .15s ease, color .15s ease;
+    white-space:nowrap;
+  }
+  #download-link:hover{
+    background:var(--ink);
+    color:var(--paper);
+  }
+  #frame-wrap{
+    flex:1;
+    background:#5C5347;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+  #pdf-frame{
+    width:100%;
+    height:100%;
+    border:none;
+  }
+  #empty-state{
+    text-align:center;
+    color:var(--paper);
+    font-family:'Source Serif 4',serif;
+  }
+  #empty-state h2{
+    font-size:24px;
+    font-weight:600;
+    margin-bottom:8px;
+  }
+  #empty-state p{
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    color:#D9D2C4;
+  }
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px;}
+
+  @media (max-width: 720px){
+    body{flex-direction:column;}
+    #sidebar{width:100%;height:40%;border-right:none;border-bottom:1px solid var(--line);}
+    #main{height:60%;}
+  }
+</style>
+</head>
+<body>
+
+  <aside id="sidebar">
+    <div id="brand">
+      <div class="eyebrow">Reading Room</div>
+      <h1>Team Papers</h1>
+      <p>Browse each team's submitted final paper in one place.</p>
+    </div>
+    <div id="search-wrap">
+      <input id="search" type="text" placeholder="Search by team number…" />
+    </div>
+    <div id="paper-list"></div>
+    <div id="footer-note">16 submissions on file</div>
+  </aside>
+
+  <main id="main">
+    <div id="viewer-header">
+      <div id="viewer-title">Select a paper<span class="tag" id="tag" style="display:none;"></span></div>
+      <a id="download-link" href="#" download style="display:none;">Download PDF</a>
+    </div>
+    <div id="frame-wrap">
+      <div id="empty-state">
+        <h2>Nothing open yet</h2>
+        <p>Choose a team from the list on the left to read their paper.</p>
+      </div>
+      <iframe id="pdf-frame" style="display:none;"></iframe>
+    </div>
+  </main>
+
+<script>
+  // Manifest: filename + display label, sorted by team number
+  const papers = [
+    { team: 1,  file: 'Team1paper.pdf',  label: 'Team 1' },
+    { team: 2,  file: 'Team2paper.pdf',  label: 'Team 2' },
+    { team: 3,  file: 'Team3FinalProject.pdf', label: 'Team 3', tag: 'Final Project' },
+    { team: 4,  file: 'Team4paper.pdf',  label: 'Team 4' },
+    { team: 5,  file: 'Team5paper.pdf',  label: 'Team 5' },
+    { team: 7,  file: 'Team7paper.pdf',  label: 'Team 7' },
+    { team: 8,  file: 'Team8paper.pdf',  label: 'Team 8' },
+    { team: 9,  file: 'Team9paper.pdf',  label: 'Team 9' },
+    { team: 10, file: 'Team10paper.pdf', label: 'Team 10' },
+    { team: 11, file: 'Team11paper.pdf', label: 'Team 11' },
+    { team: 12, file: 'Team12paper.pdf', label: 'Team 12' },
+    { team: 13, file: 'Team13paper.pdf', label: 'Team 13' },
+    { team: 14, file: 'Team14paper.pdf', label: 'Team 14' },
+    { team: 15, file: 'Team15paper.pdf', label: 'Team 15' },
+    { team: 16, file: 'Team16paper.pdf', label: 'Team 16' },
+    { team: 17, file: 'Team17paper.pdf', label: 'Team 17' },
+  ];
+
+  const listEl = document.getElementById('paper-list');
+  const searchEl = document.getElementById('search');
+  const frame = document.getElementById('pdf-frame');
+  const empty = document.getElementById('empty-state');
+  const titleEl = document.getElementById('viewer-title');
+  const tagEl = document.getElementById('tag');
+  const downloadEl = document.getElementById('download-link');
+
+  function render(filterText){
+    listEl.innerHTML = '';
+    const q = (filterText || '').trim().toLowerCase();
+    papers.forEach(p => {
+      if(q && !(String(p.team).includes(q) || p.label.toLowerCase().includes(q))) return;
+      const row = document.createElement('div');
+      row.className = 'entry';
+      row.dataset.file = p.file;
+      row.innerHTML = `<span class="num">${String(p.team).padStart(2,'0')}</span><span class="name">${p.label}</span>`;
+      row.addEventListener('click', () => openPaper(p, row));
+      listEl.appendChild(row);
+    });
+  }
+
+  function openPaper(p, row){
+    document.querySelectorAll('.entry').forEach(e => e.classList.remove('active'));
+    row.classList.add('active');
+    frame.src = 'papers/' + encodeURIComponent(p.file);
+    frame.style.display = 'block';
+    empty.style.display = 'none';
+    titleEl.childNodes[0].textContent = p.label;
+    if(p.tag){
+      tagEl.textContent = p.tag;
+      tagEl.style.display = 'inline-block';
+    } else {
+      tagEl.style.display = 'none';
+    }
+    downloadEl.href = 'papers/' + encodeURIComponent(p.file);
+    downloadEl.setAttribute('download', p.file);
+    downloadEl.style.display = 'inline-block';
+  }
+
+  searchEl.addEventListener('input', e => render(e.target.value));
+  render();
+</script>
+</body>
+</html>
